@@ -1,0 +1,87 @@
+name: Build & Update Release APK
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'apk/**'
+      - '.github/workflows/**'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Update APK Directory & Checksums
+        run: |
+          mkdir -p apk
+          cp build/app/outputs/flutter-apk/app-release.apk apk/tadka.apk
+          
+          # Calculate checksum and size
+          APK_SIZE=$(du -h apk/tadka.apk | cut -f1)
+          APK_HASH=$(sha256sum apk/tadka.apk | awk '{print toupper($1)}')
+          echo "APK Size: $APK_SIZE"
+          echo "APK SHA-256: $APK_HASH"
+          
+          # Update apk/README.md
+          if [ -f apk/README.md ]; then
+            sed -i -E "s/\| \*\*Size\*\* \| .*/| **Size** | ~$APK_SIZE |/" apk/README.md
+            sed -i -E "s/\| \*\*SHA-256 Checksum\*\* \| .*/| **SHA-256 Checksum** | \`$APK_HASH\` |/" apk/README.md
+          fi
+          
+          # Update root README.md
+          if [ -f README.md ]; then
+            sed -i -E "s/\| \*\*File Size\*\* \| .*/| **File Size** | ~$APK_SIZE |/" README.md
+            sed -i -E "s/\| \*\*SHA-256 Checksum\*\* \| .*/| **SHA-256 Checksum** | \`$APK_HASH\` |/" README.md
+          fi
+
+      - name: Upload Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tadka-release-apk
+          path: apk/tadka.apk
+          if-no-files-found: error
+
+      - name: Commit and Push Updated APK
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apk/tadka.apk apk/README.md README.md
+          if git diff --staged --quiet; then
+            echo "No changes in APK or checksums to commit."
+          else
+            git commit -m "chore(release): update production apk and checksums [skip ci]"
+            git push origin main
+          fi
