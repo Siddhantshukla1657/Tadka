@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "fetched_at": "2026-09-04T15:18:00Z",
+  "storage_directory": "data/raw",
+  "datasets": {
+    "archana_kitchen": {
+      "file": "archana_kitchen_recipes.csv",
+      "source": "https://raw.githubusercontent.com/kanishk307/IndianFoodDatasetGeneration/main/Dataset/IndianFoodDatasetCSV.csv",
+      "description": "6,800+ Indian Food Recipes scraped from Archana's Kitchen with prep/cook times, translated ingredients, course, and instructions",
+      "size_mb": 23.03,
+      "records": 6871
+    },
+    "ifct_2017": {
+      "file": "ifct_2017_nutrition.csv",
+      "source": "https://raw.githubusercontent.com/ifct2017/compositions/master/compositions/index.csv",
+      "description": "ICMR - National Institute of Nutrition (NIN) Indian Food Composition Tables 2017 with macronutrients & micronutrients per 100g",
+      "size_mb": 1.1,
+      "records": 528
+    },
+    "international_recipes": {
+      "file": "themealdb_international_recipes.json",
+      "source": "https://www.themealdb.com/api.php",
+      "description": "Public domain international recipes covering Italian, Mexican, French, American, Japanese, Chinese, and Mediterranean cuisines",
+      "size_mb": 2.15,
+      "records": 790
+    },
+    "usda_nutrition": {
+      "file": "usda_food_nutrition.json",
+      "source": "https://raw.githubusercontent.com/cobalt-uoft/datasets/master/food.json",
+      "description": "USDA FoodData Central reference values for common global foods and ingredients",
+      "size_kb": 77.4
+    }
+  }
+}
