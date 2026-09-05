@@ -309,24 +309,13 @@ class _MealDetailScreenState extends ConsumerState<MealDetailScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
+                      AppTheme.buildDietBadge(
+                        recipe.dietType,
+                        isDark: isDark,
+                        fontSize: 12,
+                        iconSize: 13,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: recipe.dietType == 'Non-Veg'
-                              ? (isDark ? const Color(0xFF3E1F1F) : Colors.red.shade50)
-                              : (isDark ? const Color(0xFF1B3B1E) : Colors.green.shade50),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          recipe.dietType,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: recipe.dietType == 'Non-Veg'
-                                ? (isDark ? const Color(0xFFFF8A80) : Colors.red.shade700)
-                                : (isDark ? AppTheme.primaryLight : Colors.green.shade700),
-                          ),
-                        ),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       const Spacer(),
                       Icon(Icons.schedule, size: 16, color: textSecondary),

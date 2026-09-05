@@ -166,10 +166,23 @@ class DayDetailSheet extends StatelessWidget {
                             color: textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          meal.mealType,
-                          style: TextStyle(fontSize: 11, color: textSecondary),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Text(
+                              meal.mealType,
+                              style: TextStyle(fontSize: 11, color: textSecondary),
+                            ),
+                            const SizedBox(width: 8),
+                            AppTheme.buildDietBadge(
+                              meal.recipe.dietType,
+                              isDark: isDark,
+                              fontSize: 10,
+                              iconSize: 10,
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ],
                         ),
                       ],
                     ),

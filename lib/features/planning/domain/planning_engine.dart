@@ -6,6 +6,7 @@ import '../../../core/models/meal_plan.dart';
 import '../../../core/models/nutrition.dart';
 import '../../../core/models/recipe.dart';
 import '../../../core/models/user_constraints.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../nutrition/domain/nutrition_engine.dart';
 import '../../pricing/domain/pricing_engine.dart';
 
@@ -42,15 +43,18 @@ class PlanningEngine {
   }
 
   bool isEligibleForDiet(Recipe recipe, String dietPref) {
-    switch (dietPref) {
+    final recipeDiet = AppTheme.normalizeDietName(recipe.dietType);
+    final pref = AppTheme.normalizeDietName(dietPref);
+
+    switch (pref) {
       case 'Vegan':
-        return recipe.dietType == 'Vegan';
+        return recipeDiet == 'Vegan';
       case 'Vegetarian':
-        return recipe.dietType == 'Vegetarian' || recipe.dietType == 'Vegan';
+        return recipeDiet == 'Vegetarian' || recipeDiet == 'Vegan';
       case 'Eggetarian':
-        return recipe.dietType == 'Eggetarian' ||
-            recipe.dietType == 'Vegetarian' ||
-            recipe.dietType == 'Vegan';
+        return recipeDiet == 'Eggetarian' ||
+            recipeDiet == 'Vegetarian' ||
+            recipeDiet == 'Vegan';
       case 'Non-Veg':
       case 'Mixed':
       default:

@@ -759,6 +759,15 @@ class _PlanPreviewScreenState extends ConsumerState<PlanPreviewScreen> {
                               ),
                             ),
                             const SizedBox(width: 6),
+                            AppTheme.buildDietBadge(
+                              meal.recipe.dietType,
+                              isDark: isDark,
+                              fontSize: 10,
+                              iconSize: 10,
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            const SizedBox(width: 6),
                             Text(
                               '${meal.nutrition.calories.round()} kcal',
                               style: TextStyle(fontSize: 11, color: textSecondary),
@@ -1629,20 +1638,13 @@ class _PlanPreviewScreenState extends ConsumerState<PlanPreviewScreen> {
                 const SizedBox(height: 2),
                 Row(
                   children: [
-                    Container(
+                    AppTheme.buildDietBadge(
+                      recipe.dietType,
+                      isDark: isDark,
+                      fontSize: 10,
+                      iconSize: 10,
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: AppTheme.dietBgColor(recipe.dietType),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        recipe.dietType,
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.dietColor(recipe.dietType),
-                        ),
-                      ),
+                      borderRadius: BorderRadius.circular(4),
                     ),
                     const SizedBox(width: 6),
                     Text(

@@ -327,25 +327,7 @@ class _RecipeExplorerScreenState extends ConsumerState<RecipeExplorerScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: recipe.dietType == 'Non-Veg'
-                          ? (isDark ? const Color(0xFF3E1F1F) : Colors.red.shade50)
-                          : (isDark ? const Color(0xFF1B3B1E) : Colors.green.shade50),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      recipe.dietType,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: recipe.dietType == 'Non-Veg'
-                            ? (isDark ? const Color(0xFFFF8A80) : Colors.red.shade700)
-                            : (isDark ? AppTheme.primaryLight : Colors.green.shade700),
-                      ),
-                    ),
-                  ),
+                  AppTheme.buildDietBadge(recipe.dietType, isDark: isDark),
                   const Spacer(),
                   Icon(Icons.schedule, size: 14, color: textSecondary),
                   const SizedBox(width: 4),

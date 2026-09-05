@@ -80,19 +80,45 @@ class AppTheme {
   static const Color fiberColor = Color(0xFF4C9A4A); // Coriander
 
   // ---------- Diet Type Colour System ----------
-  static const Color veganColor = Color(0xFF2E7D32);
+  static const Color veganColor = Color(0xFF1B5E20); // Deep Forest
   static const Color veganBg = Color(0xFFE8F5E9);
-  static const Color vegetarianColor = Color(0xFF4C9A4A);
-  static const Color vegetarianBg = Color(0xFFEDF7ED);
-  static const Color eggetarianColor = Color(0xFFE8A33D);
-  static const Color eggetarianBg = Color(0xFFFDF4E7);
-  static const Color nonVegColor = Color(0xFFD6483A);
-  static const Color nonVegBg = Color(0xFFFCEEED);
-  static const Color mixedColor = Color(0xFF4E5968);
-  static const Color mixedBg = Color(0xFFEFF2F6);
+  static const Color vegetarianColor = Color(0xFF388E3C); // Fresh Green
+  static const Color vegetarianBg = Color(0xFFF1F8E9);
+  static const Color eggetarianColor = Color(0xFFF57F17); // Warm Amber
+  static const Color eggetarianBg = Color(0xFFFFF8E1);
+  static const Color nonVegColor = Color(0xFFB71C1C); // Crimson Red
+  static const Color nonVegBg = Color(0xFFFFEBEE);
+  static const Color mixedColor = Color(0xFF37474F); // Slate Grey
+  static const Color mixedBg = Color(0xFFECEFF1);
 
-  static Color dietColor(String diet) {
-    switch (diet) {
+  static String normalizeDietName(String diet) {
+    final clean = diet.trim().toLowerCase();
+    if (clean.contains('vegan')) return 'Vegan';
+    if (clean.contains('egg')) return 'Eggetarian';
+    if (clean.contains('non')) return 'Non-Veg';
+    if (clean.contains('veg')) return 'Vegetarian';
+    if (clean.contains('mix')) return 'Mixed';
+    return diet.isEmpty ? 'Mixed' : diet;
+  }
+
+  static Color dietColor(String diet, {bool isDark = false}) {
+    final norm = normalizeDietName(diet);
+    if (isDark) {
+      switch (norm) {
+        case 'Vegan':
+          return const Color(0xFF81C784); // Soft bright green
+        case 'Vegetarian':
+          return const Color(0xFFA5D6A7); // Pastel light green
+        case 'Eggetarian':
+          return const Color(0xFFFFD54F); // Warm bright amber
+        case 'Non-Veg':
+          return const Color(0xFFFF8A80); // Soft crimson
+        case 'Mixed':
+        default:
+          return const Color(0xFFB0BEC5); // Soft blue-grey
+      }
+    }
+    switch (norm) {
       case 'Vegan':
         return veganColor;
       case 'Vegetarian':
@@ -106,8 +132,24 @@ class AppTheme {
     }
   }
 
-  static Color dietBgColor(String diet) {
-    switch (diet) {
+  static Color dietBgColor(String diet, {bool isDark = false}) {
+    final norm = normalizeDietName(diet);
+    if (isDark) {
+      switch (norm) {
+        case 'Vegan':
+          return const Color(0xFF1B3B1E);
+        case 'Vegetarian':
+          return const Color(0xFF1D331E);
+        case 'Eggetarian':
+          return const Color(0xFF382A10);
+        case 'Non-Veg':
+          return const Color(0xFF3E1A1A);
+        case 'Mixed':
+        default:
+          return const Color(0xFF262C33);
+      }
+    }
+    switch (norm) {
       case 'Vegan':
         return veganBg;
       case 'Vegetarian':
@@ -122,18 +164,58 @@ class AppTheme {
   }
 
   static IconData dietIcon(String diet) {
-    switch (diet) {
+    final norm = normalizeDietName(diet);
+    switch (norm) {
       case 'Vegan':
-        return Icons.eco_outlined;
+        return Icons.eco;
       case 'Vegetarian':
-        return Icons.grass_outlined;
+        return Icons.spa;
       case 'Eggetarian':
         return Icons.egg_outlined;
       case 'Non-Veg':
-        return Icons.set_meal_outlined;
+        return Icons.set_meal;
+      case 'Mixed':
       default:
-        return Icons.restaurant_outlined;
+        return Icons.restaurant;
     }
+  }
+
+  /// Builds a standard, high-polish diet badge with icon and label
+  static Widget buildDietBadge(
+    String diet, {
+    bool isDark = false,
+    double fontSize = 11,
+    double iconSize = 12,
+    EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    BorderRadius? borderRadius,
+  }) {
+    final fg = dietColor(diet, isDark: isDark);
+    final bg = dietBgColor(diet, isDark: isDark);
+    final icon = dietIcon(diet);
+    final label = normalizeDietName(diet);
+
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: borderRadius ?? BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: iconSize, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: bodyFont(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   // ----------------------------------------------------

@@ -246,7 +246,7 @@ class _MealSwapSheetState extends ConsumerState<MealSwapSheet> {
               margin: const EdgeInsets.only(right: 12),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.dietColor(recipe.dietType),
+                color: AppTheme.dietColor(recipe.dietType, isDark: isDark),
               ),
             ),
             Expanded(
@@ -266,20 +266,13 @@ class _MealSwapSheetState extends ConsumerState<MealSwapSheet> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Container(
+                      AppTheme.buildDietBadge(
+                        recipe.dietType,
+                        isDark: isDark,
+                        fontSize: 10,
+                        iconSize: 10,
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppTheme.dietBgColor(recipe.dietType),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          recipe.dietType,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.dietColor(recipe.dietType),
-                          ),
-                        ),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       const SizedBox(width: 6),
                       Text(

@@ -1026,31 +1026,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppTheme.dietBgColor(recipe.dietType),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              AppTheme.dietIcon(recipe.dietType),
-                              size: 11,
-                              color: AppTheme.dietColor(recipe.dietType),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              recipe.dietType,
-                              style: AppTheme.bodyFont(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.dietColor(recipe.dietType),
-                              ),
-                            ),
-                          ],
-                        ),
+                      AppTheme.buildDietBadge(
+                        recipe.dietType,
+                        isDark: isDark,
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ],
                   ),
