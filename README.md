@@ -35,10 +35,10 @@ Direct production Android APK download without requiring local build toolchains:
 |---|---|
 | **Binary Path** | [`apk/tadka.apk`](apk/tadka.apk?raw=true) |
 | **Version** | `1.0.0+1` |
-| **File Size** | ~68.5 MB |
+| **File Size** | ~69M |
 | **Compatibility** | Android 5.0 (API 21) through Android 14 (API 34) |
 | **Target Architectures** | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| **SHA-256 Checksum** | `22F577D6371432767A60BA2BFBB9C41178A5F6F985FDAB77E7F27B156602A7E5` |
+| **SHA-256 Checksum** | `F6ADA49F31D269B7DDB03C7D53468BC5DB6C1D02CDB2ED18716E28993F5EB861` |
 
 ### Android Installation Instructions
 

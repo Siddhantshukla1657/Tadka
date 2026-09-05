@@ -10,8 +10,8 @@ This directory contains the production release build of **Tadka** for Android de
 | **Minimum Android Version** | Android 5.0 (API level 21+) |
 | **Target Android Version** | Android 14 (API level 34) |
 | **Supported Architectures** | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| **Size** | ~68.5 MB |
-| **SHA-256 Checksum** | `22F577D6371432767A60BA2BFBB9C41178A5F6F985FDAB77E7F27B156602A7E5` |
+| **Size** | ~69M |
+| **SHA-256 Checksum** | `F6ADA49F31D269B7DDB03C7D53468BC5DB6C1D02CDB2ED18716E28993F5EB861` |
 
 ---
 
