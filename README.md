@@ -38,7 +38,7 @@ Direct production Android APK download without requiring local build toolchains:
 | **File Size** | ~69M |
 | **Compatibility** | Android 5.0 (API 21) through Android 14 (API 34) |
 | **Target Architectures** | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| **SHA-256 Checksum** | `F6ADA49F31D269B7DDB03C7D53468BC5DB6C1D02CDB2ED18716E28993F5EB861` |
+| **SHA-256 Checksum** | `2D5A10D4526B86010290E74FC1A3B985CF83850494261F42CB6FE5E7B8043927` |
 
 ### Android Installation Instructions
 
