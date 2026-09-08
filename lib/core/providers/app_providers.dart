@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../database/database_helper.dart';
 import '../models/grocery_item.dart';
@@ -357,6 +358,86 @@ class AllMealPlansNotifier extends StateNotifier<List<MealPlan>> {
   void deletePlan(String planId) {
     state = state.where((p) => p.id != planId).toList();
     _persist();
+  }
+
+  /// Add a recipe directly to a specific date and meal slot.
+  /// - If a plan already covers [date]: inserts the recipe as a new meal
+  ///   (or replaces [replaceMealId] if provided for a swap).
+  /// - If no plan covers [date]: creates a new 1-day plan for that date.
+  Future<void> addRecipeToSlot({
+    required Recipe recipe,
+    required DateTime date,
+    required String mealType,
+    String? replaceMealId,
+  }) async {
+    const uuid = Uuid();
+    final targetDay = DateTime(date.year, date.month, date.day);
+
+    final pricing = ref.read(pricingEngineProvider);
+    final nutrition = ref.read(nutritionEngineProvider);
+    final constraints = ref.read(userConstraintsProvider);
+    final servings = constraints.householdSize.clamp(1, 99);
+
+    final cost = pricing.calculateMealCost(recipe: recipe, servings: servings);
+    final nut = nutrition.calculateMealNutrition(recipe: recipe, servings: servings);
+
+    // Find any plan that covers targetDay
+    final planIdx = state.indexWhere((p) {
+      final start = DateTime(p.startDate.year, p.startDate.month, p.startDate.day);
+      final end = start.add(Duration(days: p.durationDays - 1));
+      return !targetDay.isBefore(start) && !targetDay.isAfter(end);
+    });
+
+    if (planIdx >= 0) {
+      // Plan exists — insert or swap
+      final plan = state[planIdx];
+      final planStart = DateTime(
+          plan.startDate.year, plan.startDate.month, plan.startDate.day);
+      final dayIndex = targetDay.difference(planStart).inDays;
+
+      final newMeal = PlannedMeal(
+        id: uuid.v4(),
+        dayIndex: dayIndex,
+        mealType: mealType,
+        recipe: recipe,
+        servings: servings,
+        estimatedCost: cost,
+        nutrition: nut,
+      );
+
+      final updatedMeals = replaceMealId != null
+          ? plan.meals
+              .map((m) => m.id == replaceMealId
+                  ? newMeal.copyWith(id: m.id)
+                  : m)
+              .toList()
+          : [...plan.meals, newMeal];
+
+      final updated = List<MealPlan>.from(state);
+      updated[planIdx] = plan.copyWith(meals: updatedMeals);
+      state = updated;
+      _persist();
+    } else {
+      // No plan — create a new 1-day plan
+      final newMeal = PlannedMeal(
+        id: uuid.v4(),
+        dayIndex: 0,
+        mealType: mealType,
+        recipe: recipe,
+        servings: servings,
+        estimatedCost: cost,
+        nutrition: nut,
+      );
+      final newPlan = MealPlan(
+        id: uuid.v4(),
+        startDate: targetDay,
+        durationDays: 1,
+        budget: constraints.budget,
+        householdSize: constraints.householdSize,
+        meals: [newMeal],
+      );
+      addOrMergePlan(newPlan);
+    }
   }
 
   /// Delete a single day from a plan. If all days are removed, the plan is deleted.

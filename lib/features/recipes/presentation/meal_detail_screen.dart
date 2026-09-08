@@ -6,6 +6,7 @@ import '../../../core/models/recipe.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../cooking/presentation/cooking_mode_screen.dart';
+import '../../planning/presentation/add_to_plan_sheet.dart';
 
 /// Splits a long recipe step instruction into sentence-sized sub-steps.
 /// Returns the original in a list if it's already short or has multiple
@@ -661,24 +662,66 @@ class _MealDetailScreenState extends ConsumerState<MealDetailScreen> {
         ),
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         decoration: BoxDecoration(
           color: surfaceColor,
           border: Border(top: BorderSide(color: borderColor)),
         ),
         child: SafeArea(
-          child: ElevatedButton.icon(
-            icon: const Icon(Icons.play_arrow),
-            label: const Text('Start Cooking Mode'),
-            onPressed: () {
-              ref.read(activeCookingRecipeProvider.notifier).state = recipe;
-              ref.read(activeCookingStepIndexProvider.notifier).state = 0;
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => CookingModeScreen(recipe: recipe),
+          child: Row(
+            children: [
+              // ── Add to Plan ──────────────────────────────────────────
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                  label: const Text('Add to Plan'),
+                  onPressed: () => showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => AddToPlanSheet(recipe: recipe),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: primaryColor,
+                    side: BorderSide(color: primaryColor),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              );
-            },
+              ),
+              const SizedBox(width: 12),
+              // ── Start Cooking ─────────────────────────────────────────
+              Expanded(
+                child: ElevatedButton.icon(
+                  icon: const Icon(Icons.play_arrow, size: 18),
+                  label: const Text('Start Cooking'),
+                  onPressed: () {
+                    ref.read(activeCookingRecipeProvider.notifier).state =
+                        recipe;
+                    ref
+                        .read(activeCookingStepIndexProvider.notifier)
+                        .state = 0;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => CookingModeScreen(recipe: recipe),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
