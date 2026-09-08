@@ -230,8 +230,12 @@ class AllMealPlansNotifier extends StateNotifier<List<MealPlan>> {
   final DatabaseHelper db;
   final Ref ref;
 
+  /// Completes once the initial DB load has finished (success or error).
+  /// Await this before reading state at startup so data is never missed.
+  late final Future<void> loadFuture;
+
   AllMealPlansNotifier(this.db, this.ref) : super([]) {
-    _load();
+    loadFuture = _load();
   }
 
   Future<void> _load() async {
@@ -450,7 +454,16 @@ final calendarDatePlanMapProvider = Provider<Map<DateTime, MealPlan>>((ref) {
 class _LegacyActiveMealPlanNotifier extends StateNotifier<MealPlan?> {
   final Ref ref;
   _LegacyActiveMealPlanNotifier(this.ref) : super(null) {
+    // Attempt an immediate seed in case plans are already in memory.
     _seedFromAllPlans();
+
+    // Re-seed whenever allMealPlansProvider changes (e.g. after DB load
+    // completes) so the active plan is never stuck as null after startup.
+    ref.listen<List<MealPlan>>(allMealPlansProvider, (_, plans) {
+      if (state == null && plans.isNotEmpty) {
+        _seedFromAllPlans();
+      }
+    });
   }
 
   void _seedFromAllPlans() {

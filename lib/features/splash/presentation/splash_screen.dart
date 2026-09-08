@@ -41,14 +41,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _navigateNext() async {
-    // Run the minimum splash display time AND the DB initialization in parallel.
-    // Whichever takes longer wins, but we cap DB wait at 12s to avoid infinite hang.
+    // Run the minimum splash display time AND both DB loads in parallel.
+    // We must await allMealPlansProvider.loadFuture so that plans are in
+    // memory before we decide whether to show Dashboard or Onboarding.
+    // Whichever takes longer wins, but we cap at 12 s to avoid infinite hang.
     try {
       await Future.wait([
         Future.delayed(const Duration(milliseconds: 1800)),
-        ref
-            .read(recipesProvider.future)
-            .timeout(const Duration(seconds: 12)),
+        Future.wait([
+          ref.read(recipesProvider.future),
+          ref.read(allMealPlansProvider.notifier).loadFuture,
+        ]).timeout(const Duration(seconds: 12)),
       ]);
     } catch (_) {
       // If DB times out or errors, still navigate - the UI handles empty state.
@@ -56,12 +59,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     if (!mounted) return;
 
-    final activePlan = ref.read(activeMealPlanProvider);
+    // Use allMealPlansProvider (source of truth) rather than activeMealPlanProvider
+    // because the legacy shim may still be seeding asynchronously.
+    final plans = ref.read(allMealPlansProvider);
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 600),
-        pageBuilder: (_, __, ___) => activePlan != null
+        pageBuilder: (_, __, ___) => plans.isNotEmpty
             ? const DashboardScreen()
             : const OnboardingScreen(),
         transitionsBuilder: (_, animation, __, child) {
